@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fausse conversation</title>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<style>
+:root{--bg:#f3f3f6;--pn:#fff;--tx:#16161a;--mu:#6c6c78;--ac:#0a84ff;--bd:#dcdce3;--in:#f3f3f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0c0f;--pn:#17171c;--tx:#eee;--mu:#9a9aa8;--bd:#2c2c35;--in:#0c0c0f}}
+:root[data-theme="dark"]{--bg:#0c0c0f;--pn:#17171c;--tx:#eee;--mu:#9a9aa8;--bd:#2c2c35;--in:#0c0c0f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.pv{order:-1;position:static!important}}
+h1{font-size:20px;margin:0 0 12px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu);min-width:0}
+label.c{flex-direction:row;align-items:center;gap:6px;color:var(--tx);font-size:13px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;min-width:0}
+input[type=range]{padding:0;accent-color:var(--ac)}
+input[type=checkbox]{accent-color:var(--ac)}
+button{cursor:pointer}
+button.pr{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600;padding:10px 16px}
+button:disabled{opacity:.5;cursor:wait}
+.r{border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px;display:grid;gap:6px}
+.r.me{border-left:4px solid var(--ac)}.r.them{border-left:4px solid var(--mu)}
+.rh{display:flex;gap:6px}.rh button:first-child{flex:1;text-align:left}
+.rf{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+textarea{width:100%;resize:vertical}
+.bt{display:flex;gap:8px}.bt button{flex:1}
+.pv{position:sticky;top:12px;align-self:start}
+.cn{display:flex;justify-content:center;padding:12px;background:var(--pn);border:1px solid var(--bd);border-radius:14px}
+canvas{max-width:100%;max-height:68vh;border-radius:6px;box-shadow:0 0 0 1px var(--bd)}
+.ct{display:flex;align-items:center;gap:10px;margin-top:10px}.ct input[type=range]{flex:1}
+.nt{font-size:12px;color:var(--mu);margin:10px 0 0}
+.ck{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px}
+</style></head><body>
+<div class="app">
+<div class="ed">
+<h1>💬 Fausse conversation</h1>
+<div class="pn g set">
+<label>Style<select id="st"><option value="ios">iOS (iMessage)<option value="an">Android (Messages)<option value="wa">WhatsApp</select></label>
+<label>Thème<select id="th"><option value="l">Clair<option value="d">Sombre</select></label>
+<label>Fond<select id="bg"><option value="t">Transparent<option value="k">Noir<option value="g">Vert chroma<option value="m">Couleur du thème</select></label>
+<label>Format<select id="fm"><option value="1080x1920">9:16 · 1080×1920<option value="1080x1080">1:1 · 1080×1080<option value="1920x1080">16:9 · 1920×1080</select></label>
+<label>Contact<input id="nm" value="Léa"></label>
+<label>Images par seconde<select id="fps"><option>30<option>60</select></label>
+<label>Taille du texte<input type="range" id="z" min=".7" max="1.4" step=".05" value="1"></label>
+<label>Vitesse<input type="range" id="sp" min=".5" max="2" step=".1" value="1"></label>
+<label>Texte « Distribué »<input id="l1" value="Distribué"></label>
+<label>Texte « Lu »<input id="l2" value="Lu"></label>
+<div class="ck">
+<label class="c"><input type="checkbox" id="tm" checked>Heure</label>
+<label class="c"><input type="checkbox" id="ss" checked>Distribué / Lu</label>
+<label class="c"><input type="checkbox" id="ty" checked>Indicateur « écrit… »</label>
+<label class="c"><input type="checkbox" id="hd">En-tête</label>
+<label class="c"><input type="checkbox" id="ib">Barre de saisie</label>
+</div></div>
+<div class="pn"><div id="ls"></div>
+<div class="bt"><button onclick="add('them')">+ Message reçu</button><button onclick="add('me')">+ Message envoyé</button></div></div>
+</div>
+<div class="pv">
+<div class="cn"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<div class="ct"><button id="pl" onclick="tg()">▶ Lire</button><input type="range" id="sc" min="0" max="1000" value="0" oninput="scr(this.value)"><span id="t2"></span></div>
+<div class="ct"><button class="pr" id="ex" onclick="exp()">Exporter la vidéo</button><span id="ms"></span></div>
+<p class="nt">Le MP4 (H.264) ne gère pas la transparence : fond noir, vert ou couleur → MP4 (incrustation « écran » ou chroma dans ton logiciel de montage). Fond transparent → WebM avec canal alpha, enregistré en temps réel (Chrome/Edge, onglet visible).</p>
+</div></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),e3=x=>1-(1-clamp(x))**3,esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const ST={
+ios:{fs:44,ff:'-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif',mw:.72,px:34,py:20,r:46,me:['#007AFF','#0A84FF'],th:['#E9E9EB','#262629'],tm:['#fff','#fff'],tt:['#000','#fff'],bg:['#fff','#000'],hh:230,hb:['#f6f6f8','#1c1c1e'],ph:'iMessage'},
+an:{fs:42,ff:'"Google Sans",Roboto,"Segoe UI",Arial,sans-serif',mw:.74,px:36,py:24,r:48,me:['#0B57D0','#0B57D0'],th:['#E9EEF6','#2D2F31'],tm:['#fff','#fff'],tt:['#1F1F1F','#E3E3E3'],bg:['#fff','#131314'],hh:170,hb:['#fff','#131314'],ph:'Message texte'},
+wa:{fs:40,ff:'"Segoe UI",Helvetica,Arial,sans-serif',mw:.8,px:26,py:18,r:26,me:['#D9FDD3','#005C4B'],th:['#fff','#202C33'],tm:['#111B21','#E9EDEF'],tt:['#111B21','#E9EDEF'],bg:['#EFE7DD','#0B141A'],hh:170,hb:['#008069','#1F2C34'],ph:'Message'}};
+let M=[
+{s:'them',x:'Salut ! T’es dispo ce soir ?',d:1,tm:'20:41',st:''},
+{s:'me',x:'Ouais, pourquoi ?',d:1.2,tm:'20:41',st:'r'},
+{s:'them',x:'J’ai un truc de dingue à te montrer 👀',d:1,tm:'20:42',st:''},
+{s:'me',x:'Vas-y, je t’écoute',d:1.4,tm:'20:42',st:'r'},
+{s:'them',x:'Pas par message… rejoins-moi à 22h',d:1,tm:'20:43',st:''},
+{s:'me',x:'Ça marche 😎',d:1.2,tm:'20:43',st:'r'}];
+let O,S,L,TT,T,dur,W,H,cw,t=0,raf,pl=false;
+const wrap=(s,mx)=>{const o=[];s.split('\n').forEach(p=>{let l='';p.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(l&&cx.measureText(q).width>mx){o.push(l);l=w}else l=q});o.push(l)});return o};
+const TYf=()=>S.f*1.3+2*S.py;
+function calc(){
+ O={st:$('st').value,dk:+($('th').value=='d'),bg:$('bg').value,hd:$('hd').checked,ib:$('ib').checked,tm:$('tm').checked,ty:$('ty').checked,ss:$('ss').checked,z:+$('z').value,sp:+$('sp').value,l1:$('l1').value,l2:$('l2').value,nm:$('nm').value};
+ [W,H]=$('fm').value.split('x').map(Number);cv.width=W;cv.height=H;
+ S=ST[O.st];cw=Math.min(W,1080);S.f=S.fs*O.z;
+ cv.style.background=O.bg=='t'?'repeating-conic-gradient(#8885 0 25%,#0000 0 50%) 0 0/24px 24px':'none';
+ const f=S.f,lh=f*1.3,mx=cw*S.mw-2*S.px;
+ L=M.map((m,i)=>{
+  cx.font=`${f}px ${S.ff}`;
+  const ls=wrap(m.x||' ',mx);let w=Math.max(...ls.map(a=>cx.measureText(a).width)),extra=0,tw=0;
+  const wt=O.st=='wa'&&O.tm&&m.tm,ios=O.st!='wa';
+  if(wt){const last=cx.measureText(ls[ls.length-1]).width;cx.font=`${f*.6}px ${S.ff}`;
+   tw=cx.measureText(m.tm).width+(m.s=='me'&&O.ss&&m.st?f*.95:0)+16;
+   if(last+tw>mx)extra=f*.7;else w=Math.max(w,last+tw)}
+  const nx=M[i+1],hdr=O.tm&&ios&&m.tm&&(!i||M[i-1].tm!=m.tm);
+  return{ls,w:w+2*S.px,h:ls.length*lh+2*S.py+extra,lh,hh:hdr?f*1.9:0,gap:nx&&nx.s==m.s?8:22,sh:ios&&O.ss&&m.s=='me'&&m.st?f*.85:0,wt}});
+ let c=.5;TT=[];T=[];
+ M.forEach((m,i)=>{const ty=O.ty&&m.s=='them'?clamp(.7+m.x.length*.03,.9,2.6):0;TT[i]=c+m.d/O.sp;T[i]=TT[i]+ty/O.sp;c=T[i]});
+ dur=c+2}
+const svf=(i,t)=>{if(!L[i].sh)return 0;let nx=1e9;for(let j=i+1;j<M.length;j++)if(M[j].s=='me'){nx=T[j];break}return e3((t-T[i]-.5)/.25)*(1-e3((t-nx)/.25))};
+function bub(ed,bt,w,h,me,tail){
+ const bx=me?ed-w:ed,by=bt-h;cx.fillStyle=S[me?'me':'th'][O.dk];cx.beginPath();cx.roundRect(bx,by,w,h,Math.min(S.r,h/2));cx.fill();
+ if(tail&&O.st=='ios'){const d=me?1:-1,x=me?bx+w:bx;cx.beginPath();cx.moveTo(x-d*26,bt-22);cx.quadraticCurveTo(x-d*4,bt-4,x+d*10,bt+2);cx.quadraticCurveTo(x-d*12,bt+8,x-d*34,bt-2);cx.closePath();cx.fill()}
+ return[bx,by]}
+function tick(x,y,s,c){cx.strokeStyle=c;cx.lineWidth=s*.14;cx.lineCap='round';cx.lineJoin='round';for(let k=0;k<2;k++){const o=x+k*s*.38;cx.beginPath();cx.moveTo(o,y);cx.lineTo(o+s*.28,y+s*.3);cx.lineTo(o+s*.78,y-s*.35);cx.stroke()}}
+function item(i,t,y0,h,sv){
+ const m=M[i],l=L[i],me=m.s=='me',f=S.f,x0=(W-cw)/2,bt=y0+h-l.gap,ed=me?x0+cw-30:x0+30,ty=TYf();
+ cx.save();cx.textBaseline='middle';
+ if(t<T[i]){const a=e3((t-TT[i])/.25);cx.globalAlpha=a;const[bx,by]=bub(ed,bt,130,ty,false,true);
+  for(let k=0;k<3;k++){cx.globalAlpha=a*(.35+.65*(.5+.5*Math.sin(t*7-k*1.1)));cx.fillStyle=S.tt[O.dk];cx.beginPath();cx.arc(bx+40+k*25,by+ty/2,f*.13,0,7);cx.fill()}
+  cx.restore();return}
+ const p=e3((t-T[i])/.35),n=M[i+1],tail=!(n&&n.s==m.s&&t>=TT[i+1]);
+ cx.globalAlpha=clamp(p*2.2);
+ if(l.hh){cx.font=`600 ${f*.6}px ${S.ff}`;cx.fillStyle='#8E8E93';cx.textAlign='center';cx.fillText((O.st=='ios'&&!i?'Aujourd’hui ':'')+m.tm,W/2,bt-l.h-l.hh*.5)}
+ const s=.8+.2*p;cx.translate(ed,bt);cx.scale(s,s);cx.translate(-ed,-bt+(1-p)*26);
+ const[bx,by]=bub(ed,bt,l.w,l.h,me,tail);
+ cx.fillStyle=(me?S.tm:S.tt)[O.dk];cx.font=`${f}px ${S.ff}`;cx.textAlign='left';
+ l.ls.forEach((q,k)=>cx.fillText(q,bx+S.px,by+S.py+l.lh*(k+.5)));
+ if(l.wt){const g=O.dk?'#8696A0':'#667781',yy=bt-S.py*.9-f*.18,xr=bx+l.w-S.px,tk=me&&O.ss&&m.st;
+  cx.font=`${f*.6}px ${S.ff}`;cx.fillStyle=g;cx.textAlign='right';cx.fillText(m.tm,xr-(tk?f*.95:0),yy);
+  if(tk)tick(xr-f*.8,yy,f*.5,m.st=='r'&&t>T[i]+1.9?'#53BDEB':g)}
+ cx.restore();
+ if(sv>0){cx.save();cx.globalAlpha=sv;cx.font=`600 ${f*.55}px ${S.ff}`;cx.fillStyle='#8E8E93';cx.textAlign='right';cx.textBaseline='middle';
+  cx.fillText(m.st=='r'&&t>T[i]+1.9?O.l2:O.l1,ed,bt+f*.45);cx.restore()}}
+function hdr(){
+ if(!O.hd)return;const f=S.f,hh=S.hh,x0=(W-cw)/2,d=O.dk,ios=O.st=='ios',wa=O.st=='wa',tc=wa?'#fff':S.tt[d],ay=ios?hh*.4:hh*.5,ar=ios?hh*.17:hh*.27,ax=ios?W/2:x0+175;
+ cx.fillStyle=S.hb[d];cx.fillRect(x0,0,cw,hh);
+ cx.fillStyle='#9AA0A6';cx.beginPath();cx.arc(ax,ay,ar,0,7);cx.fill();
+ cx.fillStyle='#fff';cx.font=`600 ${ar}px ${S.ff}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText((O.nm||'?')[0].toUpperCase(),ax,ay+2);
+ cx.strokeStyle=ios?'#0A84FF':tc;cx.lineWidth=7;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(x0+72,ay-24);cx.lineTo(x0+46,ay);cx.lineTo(x0+72,ay+24);cx.stroke();
+ cx.fillStyle=tc;
+ if(ios){cx.font=`${f*.5}px ${S.ff}`;cx.fillText(O.nm+' ›',W/2,hh*.8)}
+ else{const nx=x0+175+ar+28;cx.textAlign='left';cx.font=`500 ${f*.82}px ${S.ff}`;cx.fillText(O.nm,nx,ay-(wa?16:0));
+  if(wa){cx.font=`${f*.5}px ${S.ff}`;cx.globalAlpha=.75;cx.fillText('en ligne',nx,ay+30);cx.globalAlpha=1}}}
+function inp(){
+ if(!O.ib)return;const x0=(W-cw)/2,y=H-150,d=O.dk,ios=O.st=='ios',c=x0+cw-76;
+ cx.beginPath();cx.roundRect(x0+40,y,cw-190,96,48);
+ if(ios){cx.strokeStyle=d?'#3A3A3C':'#C7C7CC';cx.lineWidth=3;cx.stroke()}else{cx.fillStyle=S.th[d];cx.fill()}
+ cx.fillStyle='#8E8E93';cx.font=`${S.f*.85}px ${S.ff}`;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(S.ph,x0+90,y+50);
+ cx.fillStyle={ios:'#0A84FF',an:'#0B57D0',wa:'#00A884'}[O.st];cx.beginPath();cx.arc(c,y+48,44,0,7);cx.fill();
+ cx.strokeStyle='#fff';cx.lineWidth=7;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(c,y+68);cx.lineTo(c,y+28);cx.moveTo(c-18,y+46);cx.lineTo(c,y+28);cx.lineTo(c+18,y+46);cx.stroke()}
+function draw(tt){
+ t=tt;const TY=TYf();cx.clearRect(0,0,W,H);
+ if(O.bg!='t'){cx.fillStyle={k:'#000',g:'#00B140',m:S.bg[O.dk]}[O.bg];cx.fillRect(0,0,W,H)}
+ let Y=0;const P=[];
+ M.forEach((m,i)=>{const l=L[i],f0=T[i]>TT[i]?TY+l.gap:0,full=l.hh+l.h+l.gap,sv=svf(i,t);
+  const h=t<TT[i]?0:t<T[i]?f0*e3((t-TT[i])/.3):f0+(full-f0)*e3((t-T[i])/.35);
+  P.push({Y,h,sv});Y+=h+l.sh*sv});
+ const oy=H-(O.ib?170:0)-40-Y;
+ M.forEach((m,i)=>{if(t>=TT[i])item(i,t,oy+P[i].Y,P[i].h,P[i].sv)});
+ hdr();inp()}
+function sync(){$('sc').value=t/dur*1000;$('t2').textContent=t.toFixed(1)+' / '+dur.toFixed(1)+' s'}
+function stop(){cancelAnimationFrame(raf);pl=false;$('pl').textContent='▶ Lire'}
+function play(cb){cancelAnimationFrame(raf);if(t>=dur)t=0;const s=performance.now()-t*1000;pl=true;$('pl').textContent='❚❚ Pause';
+ const lp=n=>{t=(n-s)/1000;if(t>=dur){draw(dur);sync();stop();cb&&cb();return}draw(t);sync();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+const tg=()=>pl?stop():play();
+function scr(v){stop();draw(v/1000*dur);sync()}
+function ch(){stop();calc();draw(Math.min(t,dur));sync()}
+function ed(i,k,v){M[i][k]=v;ch()}
+function sw(i){M[i].s=M[i].s=='me'?'them':'me';if(M[i].s=='them')M[i].st='';rl();ch()}
+function mv(i,d){const j=i+d;if(j<0||j>=M.length)return;[M[i],M[j]]=[M[j],M[i]];rl();ch()}
+function rm(i){M.splice(i,1);rl();ch()}
+function add(s){M.push({s,x:'',d:1,tm:M.length?M[M.length-1].tm:'20:41',st:s=='me'?'r':''});rl();ch()}
+function rl(){$('ls').innerHTML=M.map((m,i)=>`<div class="r ${m.s}"><div class="rh"><button onclick="sw(${i})">${m.s=='me'?'Moi →':'← Lui'}</button><button onclick="mv(${i},-1)">▲</button><button onclick="mv(${i},1)">▼</button><button onclick="rm(${i})">✕</button></div>
+<textarea rows="2" oninput="ed(${i},'x',this.value)">${esc(m.x)}</textarea>
+<div class="rf"><label>Pause (s)<input type="number" min="0" step=".1" value="${m.d}" oninput="ed(${i},'d',+this.value||0)"></label>
+<label>Heure<input value="${esc(m.tm)}" oninput="ed(${i},'tm',this.value)"></label>
+<label>Statut<select ${m.s=='me'?'':'disabled'} onchange="ed(${i},'st',this.value)">${[['','—'],['d','Distribué'],['r','Lu']].map(o=>`<option value="${o[0]}" ${o[0]==m.st?'selected':''}>${o[1]}`).join('')}</select></label></div></div>`).join('')}
+const ms=x=>$('ms').textContent=x;
+async function dl(b,ext){
+ const d=window.claude?await claude.use('downloads'):null;
+ try{if(d){await d.save({filename:'conversation.'+ext,data:b})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='conversation.'+ext;a.click()}ms('Fichier prêt ✓')}
+ catch(e){ms(e.code=='declined'?'Enregistrement annulé':'Échec : '+(e.message||e.code))}}
+async function exp(){
+ stop();calc();const fps=+$('fps').value,N=Math.ceil((dur+.5)*fps),b=$('ex');b.disabled=true;
+ try{
+  const cfg={codec:'avc1.640033',width:W,height:H,bitrate:16e6,framerate:fps};
+  if(O.bg!='t'&&window.VideoEncoder&&window.Mp4Muxer&&(await VideoEncoder.isConfigSupported(cfg)).supported){
+   const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+   const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>ms('Erreur encodeur : '+e.message)});enc.configure(cfg);
+   for(let i=0;i<N;i++){
+    draw(Math.min(i/fps,dur));const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+    enc.encode(fr,{keyFrame:i%(fps*2)==0});fr.close();
+    while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));
+    if(i%10==0){ms('Encodage MP4 '+Math.round(i/N*100)+' %');await new Promise(r=>setTimeout(r))}}
+   await enc.flush();mux.finalize();await dl(new Blob([mux.target.buffer],{type:'video/mp4'}),'mp4')
+  }else{
+   ms('Enregistrement WebM en temps réel — garde l’onglet visible…');
+   const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),parts=[];
+   const rec=new MediaRecorder(cv.captureStream(fps),{mimeType:mt,videoBitsPerSecond:16e6}),done=new Promise(r=>rec.onstop=r);
+   rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+   t=0;draw(0);rec.start();await new Promise(r=>setTimeout(r,300));
+   await new Promise(r=>play(r));await new Promise(r=>setTimeout(r,500));rec.stop();await done;
+   await dl(new Blob(parts,{type:'video/webm'}),'webm')}
+ }catch(e){ms('Erreur : '+e.message)}
+ b.disabled=false;draw(0);sync()}
+document.querySelectorAll('.set input,.set select').forEach(e=>e.oninput=ch);
+rl();calc();draw(0);sync();
+</script></body></html>
